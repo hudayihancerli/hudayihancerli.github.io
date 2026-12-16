@@ -27,20 +27,22 @@
 </div>
 
 <div id="mapWrap">
-  <div id="hud">
-    <div class="hud-controls">W/A/S/D veya oklar: Hareket · Q: Topla · E: Depoya teslim et</div>
+  <section id="hud" aria-label="Oyun durumu">
     <div class="hud-stats">
-      <span id="score">Puan: 0</span>
-      <span id="level">Seviye 1 · Envanter 0/3</span>
+      <span id="score">0 puan</span>
+      <span id="level">Seviye 1</span>
     </div>
     <div id="levelProgress" class="progress-track" role="progressbar" aria-label="Sonraki seviyeye ilerleme" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
       <div class="progress-fill"></div>
     </div>
-    <div class="hud-row"><strong>Envanter:</strong> <span id="inventory">Boş</span></div>
-    <div class="hud-row"><strong>Koleksiyon:</strong> <span id="collection">Henüz teslim edilen eşya yok</span></div>
+    <div class="hud-row"><strong>Çanta</strong><span id="inventory">Boş</span></div>
     <div id="nearestItem">Yakındaki eşya: Yok</div>
-    <div id="gameMessage" role="status" aria-live="polite">Q: Topla · E: Depoya teslim et</div>
-  </div>
+    <details class="collection-panel">
+      <summary>Koleksiyon</summary>
+      <div id="collection">Henüz teslim edilen eşya yok</div>
+    </details>
+    <div id="gameMessage" role="status" aria-live="polite">WASD: Yürü · Q: Al · E: Depoya bırak</div>
+  </section>
   <div id="map"></div>
 </div>
 

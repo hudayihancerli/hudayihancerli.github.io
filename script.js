@@ -13,8 +13,8 @@ const STORAGE_KEY = 'gameState';
 const STATE_VERSION = 2;
 const PICKUP_RADIUS_METERS = 20;
 const DELIVERY_RADIUS_METERS = 35;
-const BASE_MOVE_SPEED = 5;
-const MAX_MOVE_SPEED = 10;
+const BASE_MOVE_SPEED = 12;
+const MAX_MOVE_SPEED = 20;
 const BASE_INVENTORY_CAPACITY = 3;
 const MAX_INVENTORY_CAPACITY = 8;
 const LEVEL_SCORE = 100;
@@ -103,7 +103,7 @@ function initMap() {
     minZoom: 14,
     maxZoom: 18,
     zoomControl: false,
-    dragging: true,
+    dragging: false,
     scrollWheelZoom: false,
     doubleClickZoom: false,
     boxZoom: false,
@@ -115,13 +115,15 @@ function initMap() {
     attribution: '&copy; OpenStreetMap contributors'
   }).addTo(map);
 
-  hubMarker = L.circleMarker([HUB.lat, HUB.lng], {
-    radius: 13,
-    color: '#ffffff',
-    weight: 3,
-    fillColor: '#16a34a',
-    fillOpacity: 1
-  }).addTo(map).bindTooltip('Depo');
+  hubMarker = L.marker([HUB.lat, HUB.lng], {
+    icon: L.divIcon({
+      className: 'depot-icon',
+      html: '<div class="depot-marker"><span>DEPO</span></div>',
+      iconSize: [62, 62],
+      iconAnchor: [31, 31]
+    }),
+    keyboard: false
+  }).addTo(map);
 
   playerMarker = L.circleMarker([player.lat, player.lng], {
     radius: 10,
@@ -285,7 +287,7 @@ function updateNearestIndicator() {
 }
 
 function gameLoop(timestamp) {
-  const deltaTime = lastFrameTime === null ? 0 : Math.min((timestamp - lastFrameTime) / 1000, 0.05);
+  const deltaTime = lastFrameTime === null ? 0 : Math.min((timestamp - lastFrameTime) / 1000, 0.1);
   lastFrameTime = timestamp;
 
   let dx = Number(keys.d) - Number(keys.a);
@@ -313,13 +315,13 @@ function gameLoop(timestamp) {
 function renderHud() {
   const level = levelForScore(score);
   const progress = score % LEVEL_SCORE;
-  hudScore.textContent = `Puan: ${score}`;
-  hudLevel.textContent = `Seviye ${level} · Envanter ${inventory.length}/${inventoryCapacity()}`;
+  hudScore.textContent = `${score} puan`;
+  hudLevel.textContent = `Seviye ${level}`;
   hudProgress.firstElementChild.style.width = `${progress}%`;
   hudProgress.setAttribute('aria-valuenow', String(progress));
-  hudInventory.textContent = inventory.length
-    ? inventory.map(item => item.type).join(', ')
-    : 'Boş';
+  hudInventory.textContent = `${inventory.length}/${inventoryCapacity()} · ${
+    inventory.length ? inventory.map(item => item.type).join(', ') : 'Boş'
+  }`;
 
   const collectedTypes = Object.entries(collection).filter(([, count]) => count > 0);
   hudCollection.textContent = collectedTypes.length
@@ -331,7 +333,7 @@ function showMessage(message) {
   hudMessage.textContent = message;
   clearTimeout(messageTimeout);
   messageTimeout = setTimeout(() => {
-    hudMessage.textContent = 'Q: Topla · E: Depoya teslim et';
+    hudMessage.textContent = 'WASD: Yürü · Q: Al · E: Depoya bırak';
   }, 3000);
 }
 
@@ -344,7 +346,7 @@ function inventoryCapacity() {
 }
 
 function movementSpeed() {
-  return Math.min(BASE_MOVE_SPEED + (levelForScore(score) - 1) * 0.75, MAX_MOVE_SPEED);
+  return Math.min(BASE_MOVE_SPEED + (levelForScore(score) - 1) * 1.5, MAX_MOVE_SPEED);
 }
 
 function distanceMeters(first, second) {
