@@ -13,8 +13,8 @@ const STORAGE_KEY = 'gameState';
 const STATE_VERSION = 2;
 const PICKUP_RADIUS_METERS = 20;
 const DELIVERY_RADIUS_METERS = 35;
-const BASE_MOVE_SPEED = 12;
-const MAX_MOVE_SPEED = 20;
+const BASE_MOVE_SPEED = 30;
+const MAX_MOVE_SPEED = 45;
 const BASE_INVENTORY_CAPACITY = 3;
 const MAX_INVENTORY_CAPACITY = 8;
 const LEVEL_SCORE = 100;
@@ -108,8 +108,15 @@ function initMap() {
     doubleClickZoom: false,
     boxZoom: false,
     touchZoom: false,
-    keyboard: false
+    keyboard: false,
+    tap: false
   }).setView([player.lat, player.lng], 16);
+  map.dragging.disable();
+  map.scrollWheelZoom.disable();
+  map.doubleClickZoom.disable();
+  map.boxZoom.disable();
+  map.touchZoom.disable();
+  map.keyboard.disable();
 
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
     attribution: '&copy; OpenStreetMap contributors'
