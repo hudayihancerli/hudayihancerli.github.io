@@ -4,58 +4,49 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#102a36">
-    <link rel="icon" href="data:,">
-    <title>İstanbul'da Bir Gün</title>
+    <title>hudayihancerli</title>
     <link rel="stylesheet" href="style.css">
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-L86XPY1GBK"></script>
-    <script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+        <script async src="https://www.googletagmanager.com/gtag/js?id=G-L86XPY1GBK"></script>
+    <script type="text/javascript">
         (function (c, l, a, r, i, t, y) {
             c[a] = c[a] || function () { (c[a].q = c[a].q || []).push(arguments) };
             t = l.createElement(r); t.async = 1; t.src = "https://www.clarity.ms/tag/" + i;
             y = l.getElementsByTagName(r)[0]; y.parentNode.insertBefore(t, y);
         })(window, document, "clarity", "script", "rm7y4c88t4");
     </script>
-    <script src="vendor/three.min.js"></script>
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
 </head>
 <body>
-    <main id="game">
-        <div id="scene" aria-label="İstanbul'da geçen 3 boyutlu oyun sahnesi"></div>
+    <div id="home">
+  <div id="statusText">Şu anda buradasınız.</div>
+  <div id="clickableCircle"></div>
+</div>
 
-        <section id="home" aria-labelledby="gameTitle">
-            <div class="intro-card">
-                <span class="eyebrow">3 BOYUTLU ŞEHİR MACERASI</span>
-                <h1 id="gameTitle">İstanbul'da<br><span>bir gün</span></h1>
-                <p>Boğaz kıyısında keşfe çık. Sokaklarda dolaş, çatılara zıpla ve şehrin renkli hatıralarını topla.</p>
-                <button id="startButton" type="button">Şehri keşfet <span aria-hidden="true">→</span></button>
-                <div class="intro-hint">W A S D ile hareket et <i>·</i> SPACE ile zıpla</div>
-            </div>
-            <div class="home-skyline" aria-hidden="true">İSTANBUL · 41°00′N 28°58′E</div>
-        </section>
+<div id="mapWrap">
+  <div id="hud">
+    <div class="hud-controls">W/A/S/D veya oklar: Hareket · Q: Topla · E: Depoya teslim et</div>
+    <div class="hud-stats">
+      <span id="score">Puan: 0</span>
+      <span id="level">Seviye 1 · Envanter 0/3</span>
+    </div>
+    <div id="levelProgress" class="progress-track" role="progressbar" aria-label="Sonraki seviyeye ilerleme" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+      <div class="progress-fill"></div>
+    </div>
+    <div class="hud-row"><strong>Envanter:</strong> <span id="inventory">Boş</span></div>
+    <div class="hud-row"><strong>Koleksiyon:</strong> <span id="collection">Henüz teslim edilen eşya yok</span></div>
+    <div id="nearestItem">Yakındaki eşya: Yok</div>
+    <div id="gameMessage" role="status" aria-live="polite">Q: Topla · E: Depoya teslim et</div>
+  </div>
+  <div id="map"></div>
+</div>
 
-        <section id="hud" aria-label="Oyun bilgileri" hidden>
-            <div class="hud-brand"><span class="brand-mark">İ</span><span>İSTANBUL<br><small>ŞEHİRDE BİR GÜN</small></span></div>
-            <div class="hud-location"><span class="location-dot"></span><span id="locationName">Galata</span><small>İstanbul, Türkiye</small></div>
-            <div class="hud-stats">
-                <div class="stat"><span class="stat-icon">✦</span><span><b id="score">0 / 12</b><small>HATIRA</small></span></div>
-                <div class="stat"><span class="stat-icon bag-icon">◇</span><span><b id="holding">Boş</b><small>ÇANTAN</small></span></div>
-            </div>
-            <div id="hint" role="status">Şehri keşfetmeye başla</div>
-        </section>
-
-        <div id="controls" aria-label="Hareket kontrolleri" hidden>
-            <div class="key-help"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> <span>HAREKET</span><kbd>SPACE</kbd> <span>ZIPLA</span><kbd>Q</kbd><kbd>E</kbd> <span>AL / BIRAK</span></div>
-            <div class="touch-pad" aria-label="Dokunmatik hareket tuşları">
-                <button type="button" class="touch-key up" data-key="w" aria-label="İleri">▲</button>
-                <button type="button" class="touch-key left" data-key="a" aria-label="Sola">◀</button>
-                <button type="button" class="touch-key down" data-key="s" aria-label="Geri">▼</button>
-                <button type="button" class="touch-key right" data-key="d" aria-label="Sağa">▶</button>
-                <button type="button" class="jump-key" data-key="jump">ZIPLA</button>
-            </div>
-        </div>
-        <div id="loading" role="status">İstanbul sokakları hazırlanıyor…</div>
-    </main>
     <script src="script.js"></script>
+    <script type="text/javascript"></script>
+
 </body>
 
 </html>
