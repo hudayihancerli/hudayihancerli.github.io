@@ -11,16 +11,6 @@
     <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
 </head>
 <body>
-<main id="home" class="welcome-screen">
-  <section class="welcome-card">
-    <h1>Havuz Toplayıcı</h1>
-    <p>Haritadaki eşyaları topla ve doğru havuza bırakarak puan kazan.</p>
-    <p class="controls-guide"><kbd>WASD</kbd> / <kbd>↑↓←→</kbd> yürü · <kbd>Q</kbd> al · <kbd>E</kbd> bırak · <kbd>M</kbd> ses · <kbd>P</kbd>/<kbd>Esc</kbd> duraklat · <kbd>R</kbd> yeniden başlat</p>
-    <button id="clickableCircle" class="start-button" type="button">Başla</button>
-    <div id="statusText" role="status" aria-live="polite"></div>
-  </section>
-</main>
-
 <div id="mapWrap">
   <section id="hud" aria-label="Oyun durumu">
     <div class="hud-stats">
@@ -41,7 +31,7 @@
       <summary>Koleksiyon</summary>
       <div id="collection">Henüz teslim edilen eşya yok</div>
     </details>
-    <div id="gameMessage" role="status" aria-live="polite">WASD: Yürü · Q: Al · E: Havuz alanına bırak</div>
+    <div id="gameMessage" role="status" aria-live="polite">WASD: Yürü · Q: Al · E: Havuz alanına bırak · M: Ses</div>
   </section>
   <div id="map"></div>
   <div id="mobileControls" aria-label="Dokunmatik oyun kontrolleri">

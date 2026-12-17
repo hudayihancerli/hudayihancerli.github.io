@@ -35,6 +35,7 @@ export class Game {
     this.audioContext = null;
     this.lastFrameTime = null;
     this.lastSaveTime = 0;
+    this.lastNearestUpdate = 0;
   }
 
   async start() {
@@ -205,11 +206,15 @@ export class Game {
         this.renderer.updatePlayer(this.state.player, this.state.inventory);
       }
 
-      const nearest = this.getNearestItem();
-      this.renderer.updateNearest(
-        nearest,
-        nearest ? distanceMeters(this.state.player, nearest.coords) : 0
-      );
+      if (timestamp - this.lastNearestUpdate >= CONFIG.NEAREST_UPDATE_INTERVAL_MS) {
+        const nearest = this.getNearestItem();
+        this.renderer.updateNearest(
+          nearest,
+          nearest ? distanceMeters(this.state.player, nearest.coords) : 0,
+          this.state.player
+        );
+        this.lastNearestUpdate = timestamp;
+      }
       if (timestamp - this.lastSaveTime > CONFIG.AUTOSAVE_INTERVAL_MS) {
         saveGameState(this.state);
         this.lastSaveTime = timestamp;

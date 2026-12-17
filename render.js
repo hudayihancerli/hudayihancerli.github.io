@@ -1,4 +1,4 @@
-import { CONFIG, levelForScore } from './config.js';
+import { CONFIG, distanceMeters, levelForScore } from './config.js';
 
 export function createRenderer() {
   const hudScore = document.getElementById('score');
@@ -22,6 +22,7 @@ export function createRenderer() {
   let activeNearestId = null;
   let messageTimeout = null;
   let bannerTimeout = null;
+  let lastCarriedMarkerUpdate = 0;
 
   function makeItemIcon(typeId, carried = false) {
     const type = CONFIG.ITEM_TYPES[typeId];
@@ -134,11 +135,17 @@ export function createRenderer() {
 
   function updatePlayer(player, carriedItems) {
     playerMarker.setLatLng([player.lat, player.lng]);
-    map.setView([player.lat, player.lng], map.getZoom(), { animate: false });
-    updateCarriedItems(carriedItems, player);
+    if (distanceMeters(player, map.getCenter()) >= CONFIG.MAP_RECENTER_DISTANCE_METERS) {
+      map.setView([player.lat, player.lng], map.getZoom(), { animate: false });
+    }
+    const now = performance.now();
+    if (now - lastCarriedMarkerUpdate >= CONFIG.CARRIED_MARKER_UPDATE_INTERVAL_MS) {
+      updateCarriedItems(carriedItems, player);
+      lastCarriedMarkerUpdate = now;
+    }
   }
 
-  function updateNearest(item, distance) {
+  function updateNearest(item, distance, player) {
     if (activeNearestId !== (item?.id ?? null)) {
       const previous = worldMarkers.get(activeNearestId);
       if (previous) {
@@ -172,7 +179,7 @@ export function createRenderer() {
 
     const type = CONFIG.ITEM_TYPES[item.typeId];
     hudNearest.textContent = `Yakındaki eşya: ${type.icon} ${type.label} (${Math.round(distance)} m) · Q`;
-    const playerCoords = [map.getCenter().lat, map.getCenter().lng];
+    const playerCoords = [player.lat, player.lng];
     if (!arrowLine) {
       arrowLine = L.polyline([playerCoords, item.coords], {
         color: CONFIG.NEAREST_LINE_COLOR,
