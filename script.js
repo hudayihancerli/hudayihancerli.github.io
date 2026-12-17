@@ -13,8 +13,8 @@ const STORAGE_KEY = 'gameState';
 const STATE_VERSION = 2;
 const PICKUP_RADIUS_METERS = 20;
 const DELIVERY_RADIUS_METERS = 35;
-const BASE_MOVE_SPEED = 30;
-const MAX_MOVE_SPEED = 45;
+const BASE_MOVE_SPEED = 90;
+const MAX_MOVE_SPEED = 150;
 const BASE_INVENTORY_CAPACITY = 3;
 const MAX_INVENTORY_CAPACITY = 8;
 const LEVEL_SCORE = 100;
@@ -29,6 +29,8 @@ let arrowLine = null;
 let geoData = [];
 let worldInitialized = false;
 let inventory = [];
+let inventoryMarkers = [];
+let depositedItems = [];
 let collection = {};
 let score = 0;
 let player = { ...HUB };
@@ -47,6 +49,7 @@ if (saved) {
       if (Array.isArray(parsed.geoData)) geoData = parsed.geoData;
       worldInitialized = parsed.worldInitialized === true;
       if (Array.isArray(parsed.inventory)) inventory = parsed.inventory;
+      if (Array.isArray(parsed.depositedItems)) depositedItems = parsed.depositedItems;
       if (parsed.collection && typeof parsed.collection === 'object') collection = parsed.collection;
       if (Number.isFinite(parsed.score)) score = parsed.score;
     }
@@ -64,13 +67,20 @@ startBtn.addEventListener('click', async () => {
     await loadObjects();
     initMap();
     renderHud();
-    showMessage('Eşyaları topla, depoya götür ve puan kazan.');
+    showMessage('Eşyaları topla, havuz alanına bırak ve puan kazan.');
   } catch (error) {
     console.error('Oyun verileri yüklenemedi.', error);
     gameStarted = false;
     home.style.display = 'flex';
     mapWrap.style.display = 'none';
     document.getElementById('statusText').textContent = 'Oyun verileri yüklenemedi. Sayfayı yenileyip tekrar deneyin.';
+  }
+});
+
+startBtn.addEventListener('keydown', event => {
+  if (event.code === 'Enter' || event.code === 'Space') {
+    event.preventDefault();
+    startBtn.click();
   }
 });
 
@@ -125,9 +135,9 @@ function initMap() {
   hubMarker = L.marker([HUB.lat, HUB.lng], {
     icon: L.divIcon({
       className: 'depot-icon',
-      html: '<div class="depot-marker"><span>DEPO</span></div>',
-      iconSize: [62, 62],
-      iconAnchor: [31, 31]
+      html: '<div class="depot-pool"></div>',
+      iconSize: [144, 96],
+      iconAnchor: [72, 48]
     }),
     keyboard: false
   }).addTo(map);
@@ -148,6 +158,17 @@ function initMap() {
       fillOpacity: 0.9
     }).addTo(map).bindTooltip(item.type);
   });
+
+  depositedItems.forEach(item => {
+    item.marker = L.circleMarker(item.coords, {
+      radius: 8,
+      color: item.color,
+      fillColor: item.color,
+      fillOpacity: 1,
+      weight: 2
+    }).addTo(map).bindTooltip(`Bırakılan: ${item.type}`);
+  });
+  renderInventoryMarkers();
 
   requestAnimationFrame(gameLoop);
 }
@@ -222,6 +243,7 @@ function collectNearestItem() {
   inventory.push({ id: nearest.id, type: nearest.type, color: nearest.color });
   map.removeLayer(nearest.marker);
   geoData = geoData.filter(item => item !== nearest);
+  renderInventoryMarkers();
   showMessage(`${nearest.type} envantere eklendi.`);
   renderHud();
   saveData();
@@ -229,7 +251,7 @@ function collectNearestItem() {
 
 function deliverInventory() {
   if (distanceMeters(player, [HUB.lat, HUB.lng]) > DELIVERY_RADIUS_METERS) {
-    showMessage('Teslimat için yeşil depoya yaklaş.');
+    showMessage('Eşyaları bırakmak için havuz alanına yaklaş.');
     return;
   }
   if (inventory.length === 0) {
@@ -240,9 +262,25 @@ function deliverInventory() {
   const deliveredCount = inventory.length;
   inventory.forEach(item => {
     collection[item.type] = (collection[item.type] || 0) + 1;
+    const coords = offsetCoordinates(HUB, Math.random() * 25, Math.random() * Math.PI * 2);
+    const depositedItem = {
+      id: item.id,
+      type: item.type,
+      color: item.color,
+      coords: [coords.lat, coords.lng]
+    };
+    depositedItem.marker = L.circleMarker(depositedItem.coords, {
+      radius: 8,
+      color: depositedItem.color,
+      fillColor: depositedItem.color,
+      fillOpacity: 1,
+      weight: 2
+    }).addTo(map).bindTooltip(`Bırakılan: ${depositedItem.type}`);
+    depositedItems.push(depositedItem);
   });
   score += deliveredCount * ITEM_VALUE;
   inventory = [];
+  renderInventoryMarkers();
 
   const oldLevel = levelForScore(score - deliveredCount * ITEM_VALUE);
   const newLevel = levelForScore(score);
@@ -311,12 +349,32 @@ function gameLoop(timestamp) {
     map.setView([player.lat, player.lng], map.getZoom(), { animate: false });
   }
 
+  updateInventoryMarkers();
   updateNearestIndicator();
   if (timestamp - lastSaveTime > 1000) {
     saveData();
     lastSaveTime = timestamp;
   }
   requestAnimationFrame(gameLoop);
+}
+
+function renderInventoryMarkers() {
+  inventoryMarkers.forEach(marker => map.removeLayer(marker));
+  inventoryMarkers = inventory.map(item => L.circleMarker([player.lat, player.lng], {
+    radius: 6,
+    color: '#fff',
+    weight: 1,
+    fillColor: item.color,
+    fillOpacity: 1
+  }).addTo(map).bindTooltip(`Taşınıyor: ${item.type}`));
+  updateInventoryMarkers();
+}
+
+function updateInventoryMarkers() {
+  inventoryMarkers.forEach((marker, index) => {
+    const angle = (Math.PI * 2 * index) / Math.max(inventoryMarkers.length, 1);
+    marker.setLatLng(offsetCoordinates(player, 22, angle));
+  });
 }
 
 function renderHud() {
@@ -340,7 +398,7 @@ function showMessage(message) {
   hudMessage.textContent = message;
   clearTimeout(messageTimeout);
   messageTimeout = setTimeout(() => {
-    hudMessage.textContent = 'WASD: Yürü · Q: Al · E: Depoya bırak';
+    hudMessage.textContent = 'WASD: Yürü · Q: Al · E: Havuz alanına bırak';
   }, 3000);
 }
 
@@ -353,7 +411,7 @@ function inventoryCapacity() {
 }
 
 function movementSpeed() {
-  return Math.min(BASE_MOVE_SPEED + (levelForScore(score) - 1) * 1.5, MAX_MOVE_SPEED);
+  return Math.min(BASE_MOVE_SPEED + (levelForScore(score) - 1) * 5, MAX_MOVE_SPEED);
 }
 
 function distanceMeters(first, second) {
@@ -381,6 +439,7 @@ function saveData() {
       player,
       geoData: geoData.map(({ id, type, color, coords }) => ({ id, type, color, coords })),
       inventory,
+      depositedItems: depositedItems.map(({ id, type, color, coords }) => ({ id, type, color, coords })),
       collection,
       score
     };

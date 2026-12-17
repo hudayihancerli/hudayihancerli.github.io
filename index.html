@@ -22,8 +22,8 @@
 </head>
 <body>
     <div id="home">
-  <div id="statusText">Şu anda buradasınız.</div>
-  <div id="clickableCircle"></div>
+  <div id="statusText" role="status" aria-live="polite"></div>
+  <div id="clickableCircle" role="button" tabindex="0" aria-label="Oyunu başlat"></div>
 </div>
 
 <div id="mapWrap">
@@ -35,13 +35,13 @@
     <div id="levelProgress" class="progress-track" role="progressbar" aria-label="Sonraki seviyeye ilerleme" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
       <div class="progress-fill"></div>
     </div>
-    <div class="hud-row"><strong>Çanta</strong><span id="inventory">Boş</span></div>
+    <div class="hud-row"><strong>Üzerindekiler</strong><span id="inventory">Boş</span></div>
     <div id="nearestItem">Yakındaki eşya: Yok</div>
     <details class="collection-panel">
       <summary>Koleksiyon</summary>
       <div id="collection">Henüz teslim edilen eşya yok</div>
     </details>
-    <div id="gameMessage" role="status" aria-live="polite">WASD: Yürü · Q: Al · E: Depoya bırak</div>
+    <div id="gameMessage" role="status" aria-live="polite">WASD: Yürü · Q: Al · E: Havuz alanına bırak</div>
   </section>
   <div id="map"></div>
 </div>
