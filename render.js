@@ -145,7 +145,7 @@ export function createRenderer() {
     }
   }
 
-  function updateNearest(item, distance, player) {
+  function updateNearest(item, distance, player = null) {
     if (activeNearestId !== (item?.id ?? null)) {
       const previous = worldMarkers.get(activeNearestId);
       if (previous) {
@@ -179,7 +179,8 @@ export function createRenderer() {
 
     const type = CONFIG.ITEM_TYPES[item.typeId];
     hudNearest.textContent = `Yakındaki eşya: ${type.icon} ${type.label} (${Math.round(distance)} m) · Q`;
-    const playerCoords = [player.lat, player.lng];
+    const currentPlayer = player ?? playerMarker.getLatLng();
+    const playerCoords = [currentPlayer.lat, currentPlayer.lng];
     if (!arrowLine) {
       arrowLine = L.polyline([playerCoords, item.coords], {
         color: CONFIG.NEAREST_LINE_COLOR,
